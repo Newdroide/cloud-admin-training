@@ -1,14 +1,20 @@
 import csv
 import json
+import argparse
+import sys
 
 def charger_serveurs(fichier_csv):
     """Lit le fichier CSV et retourne une liste de dictionnaires représentant les serveurs."""
-    serveurs = []
-    with open(fichier_csv, mode="r", encoding="utf-8") as f:
-        lecteur = csv.DictReader(f)
-        for ligne in lecteur:
-            serveurs.append(ligne)
-    return serveurs
+    try:
+        serveurs = []
+        with open(fichier_csv, mode="r", encoding="utf-8") as f:
+            lecteur = csv.DictReader(f)
+            for ligne in lecteur:
+                serveurs.append(ligne)
+        return serveurs
+    except FileNotFoundError:
+        print(f"Erreur : Le fichier CSV '{fichier_csv}' est introuvable.", file=sys.stderr)
+        sys.exit(1)
 
 def compter_par_environnement(serveurs):
     """Compte le nombre de serveurs par environnement."""
@@ -50,7 +56,12 @@ def exporter_json(serveurs, chemin):
         json.dump(donnees_json, fichier, indent=2, ensure_ascii=False)
 
 if __name__ == "__main__":
-    serveurs = charger_serveurs("serveurs.csv")
+    parser = argparse.ArgumentParser(description="Analyse du parc de serveurs et export de rapport.")
+    parser.add_argument("--csv", default="serveurs.csv", help="Chemin vers le fichier CSV d'entrée")
+    parser.add_argument("--json", default="rapport.json", help="Chemin vers le fichier JSON de sortie")
+    args = parser.parse_args()
+
+    serveurs = charger_serveurs(args.csv)
     
     nb_total = len(serveurs)
     par_env = compter_par_environnement(serveurs)
@@ -66,5 +77,4 @@ if __name__ == "__main__":
     for i, s in enumerate(top_3, 1):
         print(f"  {i}. {s['nom']:<15} {float(s['prix_mensuel_eur']):.2f} EUR")
 
-    # Génération du fichier JSON
-    exporter_json(serveurs, "rapport.json")
+    exporter_json(serveurs, args.json)
