@@ -15,7 +15,6 @@ kubectl get namespaces --> retrouver 'lab' dans la liste
 2. Déployez un Pod **Ghost Blog** (`ghost:5-alpine`) dans ce namespace.
 ```bash
 kubectl apply -f ghost.yaml
-kubectl port-forward pod/ghost-app 2368:2368 -n lab
 ```
 3. Vérifiez son état (`kubectl get pods`, `describe`).
 ```bash
