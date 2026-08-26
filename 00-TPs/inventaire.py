@@ -1,0 +1,47 @@
+import csv
+
+def charger_serveurs(fichier_csv):
+    """Lit le fichier CSV et retourne une liste de dictionnaires représentant les serveurs."""
+    serveurs = []
+    with open(fichier_csv, mode="r", encoding="utf-8") as f:
+        lecteur = csv.DictReader(f)
+        for ligne in lecteur:
+            serveurs.append(ligne)
+    return serveurs
+
+def compter_par_environnement(serveurs):
+    """Compte le nombre de serveurs par environnement."""
+    compteur = {}
+    for s in serveurs:
+        env = s["environnement"]
+        compteur[env] = compteur.get(env, 0) + 1
+    return compteur
+
+def ram_totale(serveurs):
+    """Calcule la somme de la RAM de tous les serveurs."""
+    return sum(int(s["ram_go"]) for s in serveurs)
+
+def cout_total(serveurs):
+    """Calcule le coût mensuel total du parc."""
+    return sum(float(s["prix_mensuel_eur"]) for s in serveurs)
+
+def top_chers(serveurs, n=3):
+    """Retourne les n serveurs les plus chers du parc."""
+    return sorted(serveurs, key=lambda s: float(s["prix_mensuel_eur"]), reverse=True)[:n]
+
+if __name__ == "__main__":
+    serveurs = charger_serveurs("serveurs.csv")
+    
+    nb_total = len(serveurs)
+    par_env = compter_par_environnement(serveurs)
+    total_ram = ram_totale(serveurs)
+    total_cout = cout_total(serveurs)
+    top_3 = top_chers(serveurs)
+
+    print(f"=== Inventaire du parc — {nb_total} serveurs ===")
+    print(f"Par environnement : prod={par_env.get('prod', 0)}  staging={par_env.get('staging', 0)}  dev={par_env.get('dev', 0)}")
+    print(f"RAM totale        : {total_ram} Go")
+    print(f"Coût mensuel      : {total_cout:.2f} EUR")
+    print("Top 3 des serveurs les plus chers :")
+    for i, s in enumerate(top_3, 1):
+        print(f"  {i}. {s['nom']:<15} {float(s['prix_mensuel_eur']):.2f} EUR")
