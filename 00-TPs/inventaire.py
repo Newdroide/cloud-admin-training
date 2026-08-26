@@ -1,4 +1,5 @@
 import csv
+import json
 
 def charger_serveurs(fichier_csv):
     """Lit le fichier CSV et retourne une liste de dictionnaires représentant les serveurs."""
@@ -29,6 +30,25 @@ def top_chers(serveurs, n=3):
     """Retourne les n serveurs les plus chers du parc."""
     return sorted(serveurs, key=lambda s: float(s["prix_mensuel_eur"]), reverse=True)[:n]
 
+def exporter_json(serveurs, chemin):
+    """Génère le fichier de rapport au format JSON."""
+    top_3 = top_chers(serveurs)
+    donnees_json = {
+        "nb_serveurs": len(serveurs),
+        "par_environnement": compter_par_environnement(serveurs),
+        "ram_totale_go": ram_totale(serveurs),
+        "cout_mensuel_eur": round(cout_total(serveurs), 2),
+        "top_chers": [
+            {
+                "nom": s["nom"],
+                "prix_mensuel_eur": float(s["prix_mensuel_eur"])
+            }
+            for s in top_3
+        ]
+    }
+    with open(chemin, "w", encoding="utf-8") as fichier:
+        json.dump(donnees_json, fichier, indent=2, ensure_ascii=False)
+
 if __name__ == "__main__":
     serveurs = charger_serveurs("serveurs.csv")
     
@@ -45,3 +65,6 @@ if __name__ == "__main__":
     print("Top 3 des serveurs les plus chers :")
     for i, s in enumerate(top_3, 1):
         print(f"  {i}. {s['nom']:<15} {float(s['prix_mensuel_eur']):.2f} EUR")
+
+    # Génération du fichier JSON
+    exporter_json(serveurs, "rapport.json")
