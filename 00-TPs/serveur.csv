@@ -1,0 +1,13 @@
+nom,environnement,os,cpu,ram_go,prix_mensuel_eur
+web-prod-01,prod,ubuntu-22.04,4,16,120.50
+web-prod-02,prod,ubuntu-22.04,4,16,120.50
+api-prod-01,prod,debian-12,8,32,240.00
+api-prod-02,prod,debian-12,8,32,240.00
+db-prod-01,prod,rhel-9,16,64,580.00
+web-staging-01,staging,ubuntu-22.04,2,8,60.25
+api-staging-01,staging,debian-12,4,16,120.50
+db-staging-01,staging,rhel-9,8,32,290.00
+web-dev-01,dev,ubuntu-24.04,2,4,30.10
+api-dev-01,dev,ubuntu-24.04,2,8,45.75
+db-dev-01,dev,debian-12,4,16,90.20
+bastion-01,prod,alpine-3.19,1,2,15.30
