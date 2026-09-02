@@ -1,9 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-
-metadata:
-  name: mysql-config
-
-data:
-  database-name: "ma_base_de_donnees"
-  database-user: "mon_utilisateur"
