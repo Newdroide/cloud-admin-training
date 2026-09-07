@@ -4,30 +4,31 @@ stages:
 
 compil-app:
   stage: build
-  image: node:alpine
+  image: maven:3.9.8-eclipse-temurin-21
   script:
-    - npm ci
-    - npm run build
+    - mvn -B -Dmaven.repo.local=.m2/repository clean install -DskipTests
   artifacts:
     paths:
-      - build/
+      - target/
 
 verif-compil:
-  dependencies: ["compil-app"]
-  image: alpine
   stage: test
+  image: maven:3.9.8-eclipse-temurin-21
+  dependencies:
+    - compil-app
   script:
-    - cat build/index.html | grep -i '<div id="root"></div>'
+    - test -f target/spring-api-testing-no-security-0.0.1-SNAPSHOT.jar
+    - echo "JAR généré avec succès"
+    - jar tf target/*.jar | grep -i "\.class" | head
 
 test-app:
-  dependencies: []
-  image: node:alpine
   stage: test
+  image: maven:3.9.8-eclipse-temurin-21
   script:
-    - npm ci
-    - npm run test
+    - mvn B -Dmaven.repo.local=.m2/repository -Dmaven.test.failure.ignore=false verify
   artifacts:
     paths:
-      - reports/html/
+      - target/site/jacoco/
+      - target/surefire-reports/
     reports:
-      junit: reports/junit.xml
+      junit: target/surefire-reports/TEST-*.xml
